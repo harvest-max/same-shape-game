@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>同じ図形になるようにタップしよう！</title>
+
+<style>
+body{
+  margin:0;
+  font-family:sans-serif;
+  background:#f4f7fb;
+}
+
+/* 画面 */
+.screen{
+  display:none;
+  min-height:100vh;
+  justify-content:center;
+  align-items:center;
+}
+.active{display:flex;}
+
+/* タイトル */
+h1{
+  font-size:48px;
+  text-align:center;
+  line-height:1.5;
+}
+
+/* 説明文（大きく） */
+.sub-text{
+  font-size:26px;
+  text-align:center;
+  margin-top:20px;
+}
+
+/* 注意文（大きく） */
+.note{
+  font-size:22px;
+  text-align:center;
+  margin-top:20px;
+}
+
+/* ボタン */
+button{
+  font-size:24px;
+  padding:15px 25px;
+  border:none;
+  border-radius:10px;
+  background:#3f7cff;
+  color:white;
+  cursor:pointer;
+}
+
+.button-group{
+  margin-top:30px;
+  display:flex;
+  gap:20px;
+  justify-content:center;
+}
+
+/* ゲーム画面 */
+.game{
+  text-align:center;
+}
+
+.board{
+  display:grid;
+  gap:8px;
+  background:#ccc;
+  padding:12px;
+}
+
+/* 🔥 マス大きく */
+.cell{
+  width:90px;
+  height:90px;
+  background:white;
+  border-radius:8px;
+}
+
+/* スマホ時は少し小さく */
+@media (max-width:600px){
+  .cell{
+    width:70px;
+    height:70px;
+  }
+}
+
+.on{
+  background:#2f6df6;
+}
+
+/* クリア */
+.clear{
+  font-size:60px;
+  color:red;
+}
+
+.time{
+  font-size:30px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- タイトル -->
+<div id="title" class="screen active">
+  <div>
+    <h1>
+      同じ図形になるように<br>
+      タップしよう！
+    </h1>
+
+    <div class="sub-text">
+      見本と同じ形になるように、右のマスをタップしてそろえよう！
+    </div>
+
+    <div class="button-group">
+      <button onclick="start(3)">3×3</button>
+      <button onclick="start(4)">4×4</button>
+      <button onclick="start(5)">5×5</button>
+    </div>
+
+    <div class="note">
+      ※ サイズボタンを押すと、そのサイズでスタートします。
+    </div>
+  </div>
+</div>
+
+<!-- ゲーム -->
+<div id="game" class="screen">
+  <div class="game">
+    <h2 id="sizeText"></h2>
+
+    <div style="display:flex;gap:40px;justify-content:center;flex-wrap:wrap;">
+      <div>
+        <h2>見本</h2>
+        <div id="sample" class="board"></div>
+      </div>
+
+      <div>
+        <h2>問題</h2>
+        <div id="player" class="board"></div>
+      </div>
+    </div>
+
+    <br>
+    <button onclick="back()">タイトルに戻る</button>
+  </div>
+</div>
+
+<!-- 結果 -->
+<div id="result" class="screen">
+  <div>
+    <div class="clear">クリア！</div>
+    <div class="time">時間：<span id="time"></span>秒</div>
+
+    <br>
+    <button onclick="restart()">もう1回する</button>
+    <button onclick="back()">タイトルに戻る</button>
+  </div>
+</div>
+
+<script>
+let size=3;
+let sample=[];
+let player=[];
+let startTime;
+
+function start(s){
+  size=s;
+  document.getElementById("sizeText").textContent=s+"×"+s;
+
+  sample=[];
+  player=[];
+
+  for(let i=0;i<s*s;i++){
+    let r=Math.random()<0.5?1:0;
+    sample.push(r);
+    player.push(0);
+  }
+
+  draw("sample",sample,false);
+  draw("player",player,true);
+
+  startTime=Date.now();
+
+  show("game");
+}
+
+function draw(id,data,click){
+  let b=document.getElementById(id);
+  b.innerHTML="";
+  b.style.gridTemplateColumns="repeat("+size+",1fr)";
+
+  data.forEach((v,i)=>{
+    let c=document.createElement("div");
+    c.className="cell"+(v?" on":"");
+
+    if(click){
+      c.onclick=()=>{
+        player[i]=player[i]?0:1;
+        draw("player",player,true);
+        check();
+      }
+    }
+
+    b.appendChild(c);
+  });
+}
+
+function check(){
+  for(let i=0;i<sample.length;i++){
+    if(sample[i]!=player[i]) return;
+  }
+
+  let t=(Date.now()-startTime)/1000;
+  document.getElementById("time").textContent=t.toFixed(1);
+  show("result");
+}
+
+function show(id){
+  document.getElementById("title").classList.remove("active");
+  document.getElementById("game").classList.remove("active");
+  document.getElementById("result").classList.remove("active");
+  document.getElementById(id).classList.add("active");
+}
+
+function back(){
+  show("title");
+}
+
+function restart(){
+  start(size);
+}
+</script>
+
+</body>
+</html>
